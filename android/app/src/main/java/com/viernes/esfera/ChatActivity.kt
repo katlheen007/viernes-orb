@@ -102,9 +102,11 @@ class ChatActivity : Activity() {
             isHorizontalScrollBarEnabled = false
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL; setPadding(dp(12), dp(4), dp(12), 0)
-                listOf("🔦 Linterna" to "enciende la linterna", "▶️ Música" to "pon música lo-fi en YouTube",
+                listOf("🔦 Linterna" to "enciende la linterna", "🌤 El tiempo" to "qué tiempo hace",
+                    "▶️ Música" to "pon música lo-fi en YouTube", "⏸ Pausa" to "pausa la música",
                     "⏰ Alarma 7:00" to "pon una alarma a las 7", "⏱ 10 min" to "temporizador de 10 minutos",
-                    "📅 ¿Qué tengo hoy?" to "qué tengo hoy", "🕒 Hora" to "qué hora es", "💬 ¿Qué sabes hacer?" to "qué sabes hacer"
+                    "📅 ¿Qué tengo hoy?" to "qué tengo hoy", "😂 Chiste" to "cuéntame un chiste",
+                    "💬 ¿Qué sabes hacer?" to "qué sabes hacer"
                 ).forEach { (etiqueta, orden) ->
                     addView(TextView(context).apply {
                         text = etiqueta; textSize = 14f; setTextColor(tema.texto)

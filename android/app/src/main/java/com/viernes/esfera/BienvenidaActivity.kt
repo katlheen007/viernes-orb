@@ -264,7 +264,7 @@ class BienvenidaActivity : Activity() {
         titulo("¡Hola! Soy $nombre")
         texto("Ya estamos conectadas con tu ordenador. ✓")
         hueco()
-        boton("Seguir") { permisos() }
+        boton("Seguir") { tu() }
     }
 
     private fun nombre(modo: String) { pantalla({ nombre(modo) }, orbe = true)
@@ -273,8 +273,19 @@ class BienvenidaActivity : Activity() {
         val campo = EditText(this).apply { hint = "Viernes"; setText(Config.nombre(this@BienvenidaActivity).takeIf { it != "Viernes" } ?: ""); tema.estilizar(this); setSingleLine() }
         col.addView(campo)
         hueco()
-        boton("Seguir") { Config.guardarNombre(this, campo.text.toString()); Config.guardarModo(this, modo); permisos() }
+        boton("Seguir") { Config.guardarNombre(this, campo.text.toString()); Config.guardarModo(this, modo); tu() }
         boton("Atrás", principal = false) { conexion() }
+    }
+
+    private fun tu() { pantalla(::tu, orbe = true)
+        titulo("¿Y tú cómo te llamas?")
+        texto("Para saludarte por tu nombre. Solo se guarda en este móvil.", suave = true)
+        val campo = EditText(this).apply { hint = "Tu nombre"; setText(Config.usuario(this@BienvenidaActivity)); tema.estilizar(this); setSingleLine()
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS }
+        col.addView(campo)
+        hueco()
+        boton("Seguir") { Config.guardarUsuario(this, campo.text.toString()); permisos() }
+        boton("Prefiero no decirlo", principal = false) { permisos() }
     }
 
     private fun tiene(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED

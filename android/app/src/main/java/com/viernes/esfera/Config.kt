@@ -79,6 +79,21 @@ object Config {
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("modo", m).apply()
     }
 
+    /** Cómo se llama la persona (para saludarla). Vacío = no lo dijo. */
+    fun usuario(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("usuario", "") ?: ""
+    fun guardarUsuario(c: Context, n: String) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("usuario", n.trim()).apply()
+    }
+
+    /** «Recuerda que…» sin IA: se guarda solo en este móvil, con la fecha. */
+    fun recuerdos(c: Context): List<String> = try {
+        val a = org.json.JSONArray(c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("recuerdos", "[]"))
+        (0 until a.length()).map { a.getString(it) }
+    } catch (_: Exception) { emptyList() }
+    fun guardarRecuerdos(c: Context, l: List<String>) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("recuerdos", org.json.JSONArray(l.takeLast(200)).toString()).apply()
+    }
+
     /** ¿Ya pasó por los primeros pasos? */
     fun bienvenidaHecha(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("bienvenida", false)
     fun guardarBienvenida(c: Context, v: Boolean) {

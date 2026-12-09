@@ -262,6 +262,18 @@ class HablarActivity : Activity() {
                 Tema.guardar(this, orden.clave)
                 decir("Hecho, me pongo en estilo $nombre. Lo verás la próxima vez que me abras.")
             }
+            // las habilidades nuevas se hacen igual que en el chat
+            else -> {
+                orbe.estado = OrbeView.Estado.PENSANDO
+                thread {
+                    val h = Acciones.hacer(this, orden)
+                    ui.post {
+                        if (isFinishing) return@post
+                        h.abrir?.let { abrirAppAlTerminar = it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+                        decir(h.texto)
+                    }
+                }
+            }
         }
         return true
     }

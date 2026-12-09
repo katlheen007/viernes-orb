@@ -80,11 +80,47 @@ object Acciones {
             Config.guardarColor(a, o.clave); EsferaWidget.refrescar(a)
             Hecho("Listo, ahora soy ${Config.COLORES.first { it.first == o.clave }.second.lowercase()}.")
         }
+        is Ordenes.Orden.Cuenta -> Hecho(o.respuesta)
+        is Ordenes.Orden.Media -> {
+            val am = a.getSystemService(android.media.AudioManager::class.java)
+            am.dispatchMediaKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, o.tecla))
+            am.dispatchMediaKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, o.tecla))
+            Hecho(o.dicho)
+        }
+        is Ordenes.Orden.Volumen -> {
+            val am = a.getSystemService(android.media.AudioManager::class.java)
+            repeat(2) { am.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC,
+                if (o.subir) android.media.AudioManager.ADJUST_RAISE else android.media.AudioManager.ADJUST_LOWER, android.media.AudioManager.FLAG_SHOW_UI) }
+            Hecho(if (o.subir) "Subo el volumen 🔊" else "Bajo el volumen 🔉")
+        }
+        is Ordenes.Orden.Ir -> Hecho("Te llevo a ${o.destino} 🗺️",
+            Intent(Intent.ACTION_VIEW, android.net.Uri.parse("geo:0,0?q=" + android.net.Uri.encode(o.destino))))
+        is Ordenes.Orden.Buscar -> Hecho("Busco «${o.busqueda}» 🔎",
+            Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.google.com/search?q=" + android.net.Uri.encode(o.busqueda))))
+        is Ordenes.Orden.Clima -> Hecho(clima(o.lugar))
+        is Ordenes.Orden.Oido -> {
+            if (o.encender) { try { Escucha.encender(a) } catch (_: Exception) {}; Hecho("Vale, te escucho cuando digas «Oye ${Config.nombre(a)}».") }
+            else { Escucha.apagar(a); Hecho("Vale, dejo de escucharte. Para volver, dímelo desde la app o enciéndelo en Ajustes.") }
+        }
         is Ordenes.Orden.Estilo -> {
             Tema.guardar(a, o.clave)
             Hecho("Hecho, me pongo en estilo ${Tema.TODOS.first { it.clave == o.clave }.nombre}. Lo verás al volver a abrirme.")
         }
     }
+
+    /** El tiempo de ahora con wttr.in (gratis, sin clave). Sin lugar, usa tu ubicación aproximada. */
+    private fun clima(lugar: String): String = try {
+        val q = java.net.URLEncoder.encode(lugar, "UTF-8").replace("+", "%20")
+        val con = java.net.URL("https://wttr.in/$q?format=%l|%C|%t|%f&lang=es").openConnection() as java.net.HttpURLConnection
+        con.connectTimeout = 6000; con.readTimeout = 8000; con.setRequestProperty("User-Agent", "curl/8")
+        val p = con.inputStream.bufferedReader().readText().trim().split("|")
+        if (con.responseCode != 200 || p.size < 4 || p[1].contains("Unknown", true)) "No encuentro el tiempo de ese sitio."
+        else {
+            val sitio = p[0].substringBefore(",").replaceFirstChar { it.uppercase() }
+            val grados = { g: String -> g.replace("+", "").replace("°C", " grados") }
+            "En $sitio ahora: ${p[1].trim().lowercase()}, ${grados(p[2])} (sensación de ${grados(p[3])})."
+        }
+    } catch (_: Exception) { "No consigo ver el tiempo. ¿Tienes internet?" }
 
     /** Abre lo que haga falta (en el hilo principal). Las alarmas y temporizadores no sacan de la app. */
     fun abrir(a: Activity, i: Intent) = try { a.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true } catch (_: Exception) { false }

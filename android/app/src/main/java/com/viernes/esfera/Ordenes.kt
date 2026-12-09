@@ -20,6 +20,45 @@ object Ordenes {
         data class Linterna(val encender: Boolean) : Orden()
         data class Alarma(val hora: Int, val minuto: Int) : Orden()
         data class Temporizador(val segundos: Int) : Orden()
+        // nuevas (0.2): sin IA y casi todas sin internet
+        data class Cuenta(val respuesta: String) : Orden()
+        data class Media(val tecla: Int, val dicho: String) : Orden()
+        data class Volumen(val subir: Boolean) : Orden()
+        data class Ir(val destino: String) : Orden()
+        data class Buscar(val busqueda: String) : Orden()
+        data class Clima(val lugar: String) : Orden()
+        data class Oido(val encender: Boolean) : Orden()
+    }
+
+    /** Habilidades nuevas: cuentas, música (pausa/siguiente), volumen, navegar, buscar, el tiempo y el oído. */
+    private fun extra(t: String, dicho: String): Orden? {
+        Calculadora.responder(dicho)?.let { return Orden.Cuenta(it) }
+        when {
+            Regex("\\b(pausa|pausar|pausala|para la (musica|cancion)|deten la (musica|cancion)|detén la musica|quita la musica|silencia la musica)\\b").containsMatchIn(t) ->
+                return Orden.Media(android.view.KeyEvent.KEYCODE_MEDIA_PAUSE, "En pausa.")
+            Regex("\\b(siguiente cancion|la siguiente|pasa (la )?cancion|salta (la )?cancion|otra cancion|cambia (de |la )?cancion)\\b").containsMatchIn(t) ->
+                return Orden.Media(android.view.KeyEvent.KEYCODE_MEDIA_NEXT, "Siguiente canción.")
+            Regex("\\b(cancion anterior|la anterior|vuelve a la cancion anterior)\\b").containsMatchIn(t) ->
+                return Orden.Media(android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS, "Canción anterior.")
+            Regex("^(reanuda|continua|sigue con) (la )?(musica|cancion)|^(dale play|play)$").containsMatchIn(t) ->
+                return Orden.Media(android.view.KeyEvent.KEYCODE_MEDIA_PLAY, "Seguimos.")
+            Regex("\\b(sube|subele|aumenta) (el |la )?(volumen|musica)\\b|\\bmas alto\\b").containsMatchIn(t) -> return Orden.Volumen(true)
+            Regex("\\b(baja|bajale|disminuye) (el |la )?(volumen|musica)\\b|\\bmas bajo\\b").containsMatchIn(t) -> return Orden.Volumen(false)
+            Regex("\\b(deja de escuchar(me)?|no me escuches|apaga el oido|desactiva el oido)\\b").containsMatchIn(t) -> return Orden.Oido(false)
+            Regex("\\b(escuchame siempre|enciende el oido|activa el oido)\\b").containsMatchIn(t) -> return Orden.Oido(true)
+        }
+        Regex("^(llevame|llevarme|como llego|como voy|navega|ruta|indicaciones para ir) (a|al|hasta|hacia) (.+)$").find(t)?.let {
+            return Orden.Ir((if (it.groupValues[2] == "al") "el " else "") + it.groupValues[3])
+        }
+        Regex("^(busca(me)?|googlea|buscame) (en (google|internet|la web) )?(.+?)( en (google|internet|la web))?$").find(t)?.let {
+            if (it.groupValues[3].isNotEmpty() || it.groupValues[6].isNotEmpty() || it.groupValues[1] == "googlea")
+                return Orden.Buscar(it.groupValues[5])
+        }
+        if (Regex("\\b(que tiempo hace|como esta el (tiempo|clima)|el clima|el tiempo (de )?(hoy|manana)|va a llover|hace frio|hace calor|que temperatura)\\b").containsMatchIn(t)) {
+            val lugar = Regex("\\ben ([a-zñ ]+?)( hoy| ahora| manana)?$").find(t)?.groupValues?.get(1) ?: ""
+            return Orden.Clima(lugar)
+        }
+        return null
     }
 
     /** Quita "hola/oye viernes" del principio y "por favor" del final. */
@@ -157,6 +196,7 @@ object Ordenes {
         musica(t)?.let { return it }
         app(t)?.let { return it }
         movil(t)?.let { return it }
+        extra(t, dicho)?.let { return it }
         if (t.split(Regex("\\s+")).size > 10) return null // frases largas: eso es para el cerebro
         // Estilo de la app
         Regex("\\b(estilo|modo|tema)( de)? (grafito|lino|pizarra|papel)\\b").find(t)?.let {

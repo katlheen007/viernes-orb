@@ -57,6 +57,29 @@ class InicioActivity : Activity() {
     private lateinit var tema: Tema
     private lateinit var estado: TextView
     private lateinit var secciones: LinearLayout
+    private lateinit var hoy: TextView
+
+    /** «Buenas noches, Kat» según la hora (sin IA). */
+    private fun saludo(): String {
+        val h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        val s = when (h) { in 6..11 -> "Buenos días"; in 12..19 -> "Buenas tardes"; else -> "Buenas noches" }
+        val u = Config.usuario(this)
+        return if (u.isBlank()) "$s 👋" else "$s, $u 👋"
+    }
+
+    /** Tarjeta «Hoy»: tu calendario de hoy y lo último que me pediste recordar. Funciona sin IA. */
+    private fun pintarHoy() {
+        val app = applicationContext
+        thread {
+            val agenda = if (Calendario.permiso(app)) try { Calendario.resumen(app, 0, 1) } catch (_: Exception) { null } else null
+            val notas = Config.recuerdos(app).takeLast(2).map { "📝 " + it.substringAfter(" · ") }
+            runOnUiThread {
+                val partes = listOfNotNull(agenda?.let { "📅 $it" }) + notas
+                hoy.text = "Hoy\n" + partes.joinToString("\n")
+                hoy.visibility = if (partes.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE
+            }
+        }
+    }
 
     private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
 
@@ -66,6 +89,10 @@ class InicioActivity : Activity() {
         tema = Tema.actual(this); tema.barras(this)
         estado = TextView(this).apply { textSize = 13f; setTextColor(tema.suave); setPadding(0, 0, 0, dp(20)) }
         secciones = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        hoy = TextView(this).apply {
+            textSize = 15f; setTextColor(tema.texto); setLineSpacing(0f, 1.25f); visibility = android.view.View.GONE
+            background = tema.caja(context, tema.tarjeta, bordeColor = tema.borde); setPadding(dp(18), dp(14), dp(18), dp(14))
+        }
 
         val escribir = Button(this).apply {
             text = "✏️  Escribir a " + Config.nombre(this@InicioActivity); tema.estilizar(this, principal = true); textSize = 17f
@@ -83,8 +110,10 @@ class InicioActivity : Activity() {
 
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(22), dp(48), dp(22), dp(32))
+            addView(TextView(context).apply { text = saludo(); textSize = 15f; setTextColor(tema.suave) })
             addView(TextView(context).apply { text = Config.nombre(context); textSize = if (tema.serifa) 38f else 32f; setTextColor(tema.texto); typeface = tema.titulo })
             addView(estado)
+            addView(hoy, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(16) })
             addView(escribir, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -103,6 +132,7 @@ class InicioActivity : Activity() {
     override fun onResume() {
         super.onResume()
         pintar(Secciones.guardado(this))
+        pintarHoy()
         estado.text = "Mirando dónde estoy…"
         val app = applicationContext
         thread {
