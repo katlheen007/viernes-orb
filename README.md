@@ -4,7 +4,7 @@
 La llamas, le hablas o le escribes, y te ayuda: guiones, notas, pendientes, calendario, música, alarmas…
 Gratis y de código abierto: úsala, cámbiala y mejórala.
 
-> 🧪 **Versión de prueba (0.2).** Va a fallar en cosas. Si encuentras algo, [cuéntanoslo](../../issues).
+> 🧪 **Versión de prueba (0.3).** Va a fallar en cosas. Si encuentras algo, [cuéntanoslo](../../issues).
 
 ---
 
@@ -12,10 +12,11 @@ Gratis y de código abierto: úsala, cámbiala y mejórala.
 
 | | Qué necesitas | Qué hace |
 |---|---|---|
-| 💻 **Con tu ordenador** (recomendado) | Mac, Claude Pro o Max, Tailscale | Todo: piensa con Claude en tu ordenador, lee tus documentos, escribe guiones, recibe tus vídeos |
+| 💻 **Con tu ordenador** (recomendado) | Mac, Tailscale y Claude Pro/Max **o** Gemini gratis | Todo: piensa con la IA de tu ordenador, lee tus documentos, escribe guiones, recibe tus vídeos |
 | ☁️ **Solo móvil con tu Claude Pro** | GitHub (gratis), Claude Pro o Max | Charla e ideas desde cualquier sitio. Contesta en 1 o 2 minutos |
+| ✨ **Solo móvil con Gemini** | Tu cuenta de Google (gratis) | Charla e ideas al momento, con un límite diario |
 | ⚡ **Solo móvil con la API de Claude** | Una clave de la API (se paga por uso) | Charla e ideas al momento |
-| 📱 **Solo móvil, básico** | Nada | Hora, alarmas, linterna, abrir apps, música en YouTube, calendario |
+| 📱 **Solo móvil, básico** | Nada | Hora, alarmas, linterna, música, el tiempo, cuentas, abrir apps, calendario, recordar cosas |
 
 En todos los casos, la app del móvil hace sola lo del móvil (linterna, alarmas, YouTube…), aunque no haya IA.
 
@@ -84,6 +85,7 @@ pendientes.md     tus tareas
 - **Tu asistente es tuyo:** su memoria vive en *tu* repositorio privado y en *tu* ordenador.
 - El ordenador solo escucha por **Tailscale** (tu red privada) y pide contraseña.
 - La palabra para llamarla («Oye …») se detecta **dentro del móvil**: el audio no sale de ahí.
+- Con Gemini gratis, Google puede usar tus conversaciones para mejorar sus productos (lo dice en su plan gratis). Si no quieres eso, usa Claude.
 - El tiempo se consulta en [wttr.in](https://wttr.in) (servicio libre, sin cuenta), y las canciones en YouTube.
 - Tus claves (contraseña, llave de GitHub, clave de la API) se guardan solo en tu móvil y tu ordenador, nunca en GitHub.
 

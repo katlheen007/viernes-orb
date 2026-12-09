@@ -30,10 +30,10 @@ private val LIMITACIONES = """
 • Con tu ordenador: tiene que estar encendido, con el asistente abierto y Tailscale activado en los dos.
 • Con tu Claude Pro por la nube: tarda 1 o 2 minutos y hay un límite de veces al día según tu plan de Claude.
 • Con la API de Claude: contesta al momento, pero se paga aparte por uso.
+• Con Gemini gratis: contesta al momento, con un límite diario; Google puede usar esas conversaciones para mejorar sus productos.
 • El oído («Oye …») solo funciona con su botón de ajustes rápidos encendido (gasta algo de batería).
 • Con el móvil bloqueado te pide huella o PIN antes de escucharte.
 • No ve nada de tu móvil: fotos, contactos, WhatsApp ni llamadas (los vídeos, solo si se los compartes).
-• Puede poner música en YouTube, pero no pararla ni pasar canciones.
 """.trim()
 
 private val ACCESOS = """
@@ -131,6 +131,11 @@ class AjustesActivity : Activity() {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             tema.estilizar(this)
         }
+        val claveGemini = EditText(this).apply {
+            hint = "AIza… (opcional, gratis)"; setText(Config.claveGemini(this@AjustesActivity))
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            tema.estilizar(this)
+        }
         val github = EditText(this).apply {
             hint = "github_pat_… (solo de tu repositorio)"; setText(Config.github(this@AjustesActivity))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
@@ -143,6 +148,7 @@ class AjustesActivity : Activity() {
             setOnClickListener {
                 Config.guardar(this@AjustesActivity, url.text.toString(), token.text.toString())
                 Config.guardarClaveClaude(this@AjustesActivity, claveClaude.text.toString())
+                Config.guardarClaveGemini(this@AjustesActivity, claveGemini.text.toString())
                 Config.guardarGithub(this@AjustesActivity, github.text.toString())
                 if (url.text.isNotBlank()) Config.guardarModo(this@AjustesActivity, "ordenador")
                 estado.setTextColor(tema.suave)
@@ -201,6 +207,8 @@ class AjustesActivity : Activity() {
             addView(github)
             addView(etiqueta("Clave de la API de Claude (opcional, de pago)", 14))
             addView(claveClaude)
+            addView(etiqueta("Clave de Gemini (gratis, de Google AI Studio)", 14))
+            addView(claveGemini)
             addView(probar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(18) })
             addView(estado)
             addView(estadoGithub)

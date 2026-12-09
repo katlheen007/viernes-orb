@@ -31,20 +31,38 @@ else
 fi
 command -v python3 >/dev/null && ok "Python $(python3 -V 2>&1 | cut -d' ' -f2)" || { mal "Falta Python 3 (viene con las herramientas de Apple)."; exit 1; }
 
-# ── 2. Claude Code ──────────────────────────────────────────────────────────
-paso 2 "Claude Code (el cerebro)"
+# ── 2. El cerebro: Claude o Gemini ──────────────────────────────────────────
+paso 2 "El cerebro"
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
-if command -v claude >/dev/null; then ok "Claude Code instalado"
+echo "      ¿Con qué IA va a pensar tu asistente?"
+echo "        ${N}1${X}) Claude  — necesitas Claude Pro o Max (la más completa)"
+echo "        ${N}2${X}) Gemini  — gratis con tu cuenta de Google (con límite semanal)"
+read -r -p "      Elige 1 o 2 [1] " CEREBRO
+if [[ "$CEREBRO" == "2" ]]; then
+  CEREBRO=gemini
+  if command -v agy >/dev/null; then ok "Antigravity CLI (Gemini) instalado"
+  else
+    aviso "Falta Antigravity CLI, la herramienta oficial de Google para usar Gemini en la terminal."
+    if si "¿Abro la página oficial para instalarlo?"; then open "https://antigravity.google/product/antigravity-cli"; fi
+    echo "      Sigue sus pasos de instalación y vuelve aquí."; enter
+    command -v agy >/dev/null && ok "Antigravity CLI instalado" || { mal "Todavía no lo encuentro. Abre una terminal nueva y vuelve a ejecutar ./instalar.sh"; exit 1; }
+  fi
+  echo "      Ahora entra con tu cuenta de Google: se abrirá Gemini; inicia sesión y luego sal (Ctrl+C) para volver aquí."
+  if si "¿Lo abro para comprobarlo?"; then agy; fi
 else
-  aviso "Claude Code no está instalado. Necesitas una cuenta Claude Pro o Max."
-  if si "¿Lo instalo con el instalador oficial de Anthropic?"; then
-    curl -fsSL https://claude.ai/install.sh | bash || { mal "No se pudo instalar. Mira https://docs.claude.com/en/docs/claude-code/setup"; exit 1; }
-    export PATH="$HOME/.local/bin:$PATH"; ok "Claude Code instalado"
-  else mal "Sin Claude Code tu asistente no puede pensar en el ordenador."; exit 1; fi
+  CEREBRO=claude
+  if command -v claude >/dev/null; then ok "Claude Code instalado"
+  else
+    aviso "Claude Code no está instalado. Necesitas una cuenta Claude Pro o Max."
+    if si "¿Lo instalo con el instalador oficial de Anthropic?"; then
+      curl -fsSL https://claude.ai/install.sh | bash || { mal "No se pudo instalar. Mira https://docs.claude.com/en/docs/claude-code/setup"; exit 1; }
+      export PATH="$HOME/.local/bin:$PATH"; ok "Claude Code instalado"
+    else mal "Sin Claude Code tu asistente no puede pensar en el ordenador."; exit 1; fi
+  fi
+  echo "      Ahora comprueba que has entrado con tu cuenta:"
+  echo "      se abrirá Claude; si te pide iniciar sesión, hazlo. Luego escribe ${N}/exit${X} para volver aquí."
+  if si "¿Abro Claude para comprobarlo?"; then claude; fi
 fi
-echo "      Ahora comprueba que has entrado con tu cuenta:"
-echo "      se abrirá Claude; si te pide iniciar sesión, hazlo. Luego escribe ${N}/exit${X} para volver aquí."
-if si "¿Abro Claude para comprobarlo?"; then claude; fi
 
 # ── 3. Tu asistente ─────────────────────────────────────────────────────────
 paso 3 "Tu asistente"
@@ -52,18 +70,22 @@ mkdir -p .viernes && chmod 700 .viernes
 ACTUAL=$(python3 -c 'import json; print(json.load(open(".viernes/config.json")).get("nombre",""))' 2>/dev/null)
 read -r -p "      ¿Cómo se llama tu asistente? [${ACTUAL:-Viernes}] " NOMBRE
 NOMBRE="${NOMBRE:-${ACTUAL:-Viernes}}"
-python3 - "$NOMBRE" <<'PY'
+python3 - "$NOMBRE" "$CEREBRO" <<'PY'
 import json, os, sys
 p = ".viernes/config.json"
 c = json.load(open(p)) if os.path.exists(p) else {}
-c.update({"nombre": sys.argv[1]}); c.setdefault("puerto", 8766)
+c.update({"nombre": sys.argv[1], "cerebro": sys.argv[2]}); c.setdefault("puerto", 8766)
 json.dump(c, open(p, "w"), ensure_ascii=False, indent=1)
 PY
 ok "Se llama ${N}$NOMBRE${X}. Puedes cambiar su forma de ser en ${N}CLAUDE.md${X}."
 if ! grep -q "viernes-orb" "$HOME/.zshrc" 2>/dev/null; then
   if si "¿Creo el comando «$(echo "$NOMBRE" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9')» para hablarle desde cualquier terminal?"; then
     CMD=$(echo "$NOMBRE" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9'); CMD="${CMD:-viernes}"
-    printf '\n# viernes-orb: abre tu asistente\n%s() { (cd "%s" && claude "$@"); }\n' "$CMD" "$PWD" >> "$HOME/.zshrc"
+    if [[ "$CEREBRO" == gemini ]]; then
+      printf '\n# viernes-orb: abre tu asistente (Gemini)\n%s() { (cd "%s" && agy -i "Lee CLAUDE.md: son tus instrucciones. Preséntate en una frase."); }\n' "$CMD" "$PWD" >> "$HOME/.zshrc"
+    else
+      printf '\n# viernes-orb: abre tu asistente\n%s() { (cd "%s" && claude "$@"); }\n' "$CMD" "$PWD" >> "$HOME/.zshrc"
+    fi
     ok "Listo: abre una terminal nueva y escribe ${N}$CMD${X}"
   fi
 fi

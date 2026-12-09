@@ -33,7 +33,7 @@ object Cerebro {
     val A_LA_NUBE = "Tu ordenador no contesta, así que se lo paso a ${Config.N} en la nube. Te aviso en un par de minutos."
 
     /** ¿Hay algo con IA a lo que preguntar? (ordenador, API o nube) */
-    fun conCerebro(c: Context) = (Config.modo(c) == "ordenador" && Config.listo(c)) || Nube.lista(c) || Github.listo(c)
+    fun conCerebro(c: Context) = (Config.modo(c) == "ordenador" && Config.listo(c)) || Nube.lista(c) || Gemini.lista(c) || Github.listo(c)
 
     /** Respuesta del modo básico (sin IA): corta, simpática, y siempre con ideas de lo que sí puede hacer. */
     fun local(c: Context, texto: String): String {
@@ -89,6 +89,12 @@ object Cerebro {
             return when (val n = Nube.preguntar(c, texto)) {
                 is Mac.Resultado.Ok -> Respuesta.Ok(n.texto)
                 is Mac.Resultado.Error -> Respuesta.Error(n.texto, true)
+            }
+        }
+        if (Gemini.lista(c)) {
+            return when (val g = Gemini.preguntar(c, texto)) {
+                is Mac.Resultado.Ok -> Respuesta.Ok(g.texto)
+                is Mac.Resultado.Error -> Respuesta.Error(g.texto, true)
             }
         }
         if (Github.listo(c)) {

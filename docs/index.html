@@ -29,7 +29,7 @@ button.qr-btn{background:none;border:0;color:var(--ac2);font:inherit;font-size:.
 ol{padding-left:20px;margin:8px 0}
 li{margin:4px 0}
 code{background:#0d0b1a;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.9em}
-.cerebros{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.cerebros{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
 .cerebro{border:1px solid var(--line);border-radius:12px;padding:10px;font-size:.92rem}
 .tag{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:99px;background:var(--ac2);color:#062a20;font-weight:700}
 .tag.pronto{background:var(--line);color:var(--muted)}
@@ -84,7 +84,7 @@ footer{text-align:center;margin-top:28px}
   <a class="btn" data-link="app" href="#">Descargar la app para Android</a>
   <button class="qr-btn" data-qr="app">Mostrar QR</button>
   <div class="qr" id="qr-app"></div>
-  <p class="nota">La app te guía al abrirla. Sin IA, la esfera hace lo básico del móvil: hora, alarmas, linterna, abrir apps y música.</p>
+  <p class="nota">La app te guía al abrirla. Sin IA también te ayuda: hora, alarmas, linterna, música (y pausarla), el tiempo, cuentas, «recuerda que…» y chistes.</p>
 </section>
 
 <!-- CEREBRO -->
@@ -93,7 +93,8 @@ footer{text-align:center;margin-top:28px}
   <p>Viernes necesita un modelo de IA para pensar. Tú eliges con cuál:</p>
   <div class="cerebros">
     <div class="cerebro"><span class="tag">Disponible</span><p><b>Claude</b></p><small>Con tu Claude Pro o Max (en tu ordenador o por la nube), o con una clave de la API.</small></div>
-    <div class="cerebro"><span class="tag pronto">Próximamente</span><p><b>Gemini</b></p><small>Con tu cuenta de Google y Gemini CLI.</small></div>
+    <div class="cerebro"><span class="tag">Gratis</span><p><b>Gemini</b></p><small>Con tu cuenta de Google: en el móvil con una clave gratis de AI Studio, y en tu ordenador con Antigravity CLI.</small></div>
+    <div class="cerebro"><span class="tag">Sin IA</span><p><b>Modo básico</b></p><small>Hora, alarmas, linterna, música, el tiempo, cuentas, recordar cosas… sin cuentas ni internet para casi nada.</small></div>
   </div>
 </section>
 

@@ -91,18 +91,20 @@ class BienvenidaActivity : Activity() {
         titulo("¿Cómo me conectas?")
         texto("Elige la que mejor te venga. Puedes cambiarlo cuando quieras en Ajustes.", suave = true)
         opcion("💻", "Con mi ordenador · recomendado",
-            "Pienso con Claude en tu ordenador (con tu Claude Pro o Max). Escribo guiones, leo tus documentos, te apunto en el calendario y edito tus vídeos en CapCut.") { tailscale() }
+            "Pienso con la IA de tu ordenador (Claude o Gemini). Escribo guiones, leo tus documentos, te apunto en el calendario y edito tus vídeos en CapCut.") { tailscale() }
         opcion("✨", "Solo en el móvil, con IA",
-            "Sin ordenador. Charlo contigo, te ayudo con ideas y textos, y hago todo lo del móvil. Necesitas una cuenta de Claude.") { ia() }
+            "Sin ordenador. Charlo contigo, te ayudo con ideas y textos, y hago todo lo del móvil. Con Gemini (gratis, con tu cuenta de Google) o con Claude.") { ia() }
         opcion("📱", "Solo en el móvil, básico",
-            "Sin IA y sin cuentas: hora, alarmas, temporizador, linterna, abrir apps y música en YouTube.") { nombre("movil") }
+            "Sin IA y sin cuentas: hora, alarmas, linterna, música, el tiempo, cuentas, abrir apps y más.") { nombre("movil") }
     }
 
     // ---------- solo móvil con IA ----------
 
     private fun ia() { pantalla(::ia)
-        titulo("¿Con qué cuenta de Claude?")
-        texto("Elige cómo voy a pensar cuando no tengas el ordenador.", suave = true)
+        titulo("¿Con qué IA pienso?")
+        texto("Elige mi cerebro para cuando no tengas el ordenador. Puedes cambiarlo cuando quieras en Ajustes.", suave = true)
+        opcion("✨", "Con Gemini, gratis",
+            "Solo necesitas tu cuenta de Google. Te contesto al momento. El plan gratis tiene un límite diario y Google puede usar las conversaciones para mejorar sus productos.") { iaGemini() }
         opcion("☁️", "Con mi Claude Pro o Max",
             "Usa tu suscripción, sin pagar nada más. Tus mensajes van a tu GitHub y Claude te contesta desde la nube en 1 o 2 minutos (te aviso con una notificación).") { iaPro() }
         opcion("⚡", "Con una clave de la API de Claude",
@@ -170,6 +172,31 @@ class BienvenidaActivity : Activity() {
                 runOnUiThread {
                     if (ok) { Config.guardarModo(this, "ia"); nombre("ia") }
                     else iaPro("No consigo entrar en ese repositorio. Revisa que sea usuario/repositorio y que la llave tenga permiso de lectura y escritura en él.")
+                }
+            }
+        }
+        boton("Atrás", principal = false) { ia() }
+    }
+
+    private fun iaGemini(error: String? = null) { pantalla({ iaGemini(error) })
+        titulo("Con Gemini, gratis")
+        texto("Son 2 pasos y solo se hacen una vez.", suave = true)
+        paso(1, "Consigue tu clave", "Entra con tu cuenta de Google en Google AI Studio y pulsa «Create API key». Es gratis y no pide tarjeta.",
+            "Abrir Google AI Studio ↗") { web("https://aistudio.google.com/apikey") }
+        val p2 = paso(2, "Pégala aquí", "Cópiala entera (empieza por «AIza…»). Se guarda solo en este móvil.")
+        val clave = EditText(this).apply { hint = "AIza…"; setText(Config.claveGemini(this@BienvenidaActivity)); setSingleLine(); tema.estilizar(this)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD }
+        p2.addView(clave, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
+        error?.let { aviso(it) }
+        hueco()
+        boton("Probar y seguir") {
+            Config.guardarClaveGemini(this, clave.text.toString())
+            val app = applicationContext
+            thread {
+                val r = if (Gemini.lista(app)) Gemini.preguntar(app, "Saluda en tres palabras.") else Mac.Resultado.Error("Pega tu clave primero.")
+                runOnUiThread {
+                    if (r is Mac.Resultado.Ok) { Gemini.olvidar(); Config.guardarModo(this, "ia"); nombre("ia") }
+                    else iaGemini((r as Mac.Resultado.Error).texto.takeIf { it != Mac.DORMIDA } ?: "Pega tu clave primero.")
                 }
             }
         }

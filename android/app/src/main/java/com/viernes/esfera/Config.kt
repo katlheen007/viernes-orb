@@ -47,6 +47,10 @@ object Config {
     fun listo(c: Context) = url(c).isNotEmpty() && token(c).isNotEmpty()
 
     /** Clave de la API de Claude para el «modo sin Mac» (vacía = desactivado). */
+    fun claveGemini(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("clave_gemini", "") ?: ""
+    fun guardarClaveGemini(c: Context, clave: String) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("clave_gemini", clave.trim()).apply()
+    }
     fun claveClaude(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("clave_claude", "") ?: ""
     fun guardarClaveClaude(c: Context, clave: String) {
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("clave_claude", clave.trim()).apply()

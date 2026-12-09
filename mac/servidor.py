@@ -5,7 +5,8 @@ Uso:  python3 mac/servidor.py [carpeta-de-tu-asistente]   (por defecto, la carpe
 
 - Solo escucha por Tailscale (tu red privada). Si no hay Tailscale, solo en este ordenador.
 - Solo responde si el móvil trae la contraseña (se crea sola en .viernes/token.txt).
-- Piensa con `claude -p` (tu suscripción de Claude), dentro de la carpeta de tu asistente.
+- Piensa con `claude -p` (tu suscripción de Claude) o, si en .viernes/config.json pones "cerebro": "gemini",
+  con Antigravity CLI (`agy -p`, gratis con tu cuenta de Google). Siempre dentro de la carpeta de tu asistente.
 """
 import json
 import os
@@ -102,6 +103,7 @@ def permitidas():
 class Sesion:
     lock = threading.Lock()
     sid, empezada, ultima = None, False, 0.0
+    charla = []
 
     @classmethod
     def actual(cls):
@@ -111,7 +113,43 @@ class Sesion:
         return cls.sid, cls.empezada
 
 
+def preguntar_gemini(texto):
+    """Gemini con Antigravity CLI (agy). Le pasamos las reglas de CLAUDE.md y lo último de la charla en el propio mensaje."""
+    agy = shutil.which("agy", path=PATH)
+    if not agy:
+        return "No encuentro Antigravity CLI en tu ordenador. Ejecuta ./instalar.sh y elige Gemini."
+    try:
+        reglas = open(os.path.join(CARPETA, "CLAUDE.md"), encoding="utf-8").read()
+    except OSError:
+        reglas = ""
+    with Sesion.lock:
+        sid, empezada = Sesion.actual()
+        if not empezada:
+            Sesion.charla = []
+        charla = "\n".join(f"Persona: {p}\nTú: {r}" for p, r in Sesion.charla[-6:])
+        mensaje = (f"{reglas}\n\n{prompt()}\n\n" + (f"Lo último que hablamos:\n{charla}\n\n" if charla else "")
+                   + f"La persona dice ahora: {texto}")
+        args = [agy, "-p", mensaje, "--output-format", "text"]
+        if config().get("modelo_gemini"):
+            args += ["--model", config()["modelo_gemini"]]
+        try:
+            r = subprocess.run(args, cwd=CARPETA, env=dict(os.environ, PATH=PATH), capture_output=True,
+                               text=True, stdin=subprocess.DEVNULL, timeout=240)
+        except subprocess.TimeoutExpired:
+            return "Uy, he tardado demasiado pensando. Prueba otra vez."
+        if r.returncode == 0 and r.stdout.strip():
+            Sesion.empezada = True
+            Sesion.charla.append((texto, r.stdout.strip()))
+            return r.stdout.strip()
+        log(f"agy falló ({r.returncode}): {r.stderr.strip()[:500]}")
+        if "authentication" in r.stderr.lower():
+            return "Tengo que iniciar sesión en Gemini. En tu ordenador abre la Terminal, escribe agy y entra con tu cuenta de Google."
+        return "Uy, algo ha fallado al pensar. Inténtalo otra vez."
+
+
 def preguntar(texto):
+    if config().get("cerebro") == "gemini":
+        return preguntar_gemini(texto)
     claude = shutil.which("claude", path=PATH)
     if not claude:
         return "No encuentro Claude Code en tu ordenador. Instálalo y vuelve a probar."

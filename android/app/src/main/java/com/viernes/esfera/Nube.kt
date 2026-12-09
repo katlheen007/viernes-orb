@@ -22,7 +22,8 @@ object Nube {
     /** Modelo que contesta. Cambiar a "claude-haiku-5-5" si se quiere gastar mucho menos. */
     private const val MODELO = "claude-opus-5-5"
 
-    private val SISTEMA get() = """
+    /** Instrucciones de la asistente (las usa también Gemini). */
+    val SISTEMA get() = """
         Eres ${Config.N}, la asistente personal de voz de esta persona, dentro de una esfera en su móvil Android.
         Contestas directamente desde el móvil (sin su ordenador).
         Habla en español, de tú, cercana, breve y con un toque de humor. Tu respuesta se lee en voz alta:
