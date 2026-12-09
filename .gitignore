@@ -1,0 +1,11 @@
+# Lo privado de tu asistente: contraseña, ajustes y registros. Nunca a GitHub.
+.viernes/
+/entrada/
+/papelera/
+# Compilados
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+.DS_Store
+__pycache__/

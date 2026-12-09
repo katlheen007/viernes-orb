@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Esfera rosa: color que se apaga hacia el borde, con halo suave. Tamaño fijo = siempre redonda. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <size android:width="200dp" android:height="200dp" />
+            <gradient android:type="radial" android:gradientRadius="100dp"
+                android:startColor="#59F582B9" android:centerColor="#1FF582B9" android:endColor="#00F582B9" />
+        </shape>
+    </item>
+    <item android:left="22dp" android:top="22dp" android:right="22dp" android:bottom="22dp">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="78dp"
+                android:startColor="#FFF582B9" android:centerColor="#D9934E6F" android:endColor="#003D2037" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Esfera verde claro: color que se apaga hacia el borde, con halo suave. Tamaño fijo = siempre redonda. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <size android:width="200dp" android:height="200dp" />
+            <gradient android:type="radial" android:gradientRadius="100dp"
+                android:startColor="#59AFEE87" android:centerColor="#1FAFEE87" android:endColor="#00AFEE87" />
+        </shape>
+    </item>
+    <item android:left="22dp" android:top="22dp" android:right="22dp" android:bottom="22dp">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="78dp"
+                android:startColor="#FFAFEE87" android:centerColor="#D9698E51" android:endColor="#002B3B28" />
+        </shape>
+    </item>
+</layer-list>

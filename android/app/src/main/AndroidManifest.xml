@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- «Oye Viernes»: escuchar la frase con notificación fija y abrir la esfera al oírla -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <package android:name="com.anthropic.claude" />
+        <!-- primeros pasos: saber si Tailscale está instalada -->
+        <package android:name="com.tailscale.ipn" />
+        <!-- «abre WhatsApp», «abre Claude»…: ver qué apps hay para poder abrirlas -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".ViernesApp"
+        android:label="Viernes Orb Prueba"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="true"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+
+        <!-- Pantalla principal (icono de la app): escribir a Viernes, hablar y «Tus cosas» -->
+        <activity
+            android:name=".InicioActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Primeros pasos: nombre, conexión por QR y permisos -->
+        <activity android:name=".BienvenidaActivity" android:exported="false" />
+
+        <!-- Ajustes (también se rellenan desde el Mac con adb) -->
+        <activity
+            android:name=".AjustesActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Escribir a Viernes -->
+        <activity
+            android:name=".ChatActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Ver y compartir un documento; lista de una sección -->
+        <activity android:name=".DocumentoActivity" android:exported="false" />
+        <activity android:name=".CarpetaActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+
+        <!-- Esperar las respuestas de la Viernes de la nube (GitHub) -->
+        <service
+            android:name=".BuzonService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- Entrega los documentos a otras apps al compartir (solo lectura, solo con permiso puntual) -->
+        <provider
+            android:name=".Archivos"
+            android:authorities="${applicationId}.archivos"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <!-- La esfera que se abre al tocar el widget -->
+        <activity
+            android:name=".HablarActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=".hablar"
+            android:theme="@style/Esfera" />
+
+        <!-- "Compartir → Viernes" desde la galería: manda vídeos y fotos al Mac -->
+        <activity
+            android:name=".CompartirActivity"
+            android:exported="true"
+            android:label="Viernes Orb (a mi ordenador)"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+
+        <!-- Subidas al Mac y vigilancia de encargos (con notificación visible) -->
+        <service
+            android:name=".TrabajoService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- «Oye Viernes»: detector de la frase (solo mientras el botón rápido está encendido) -->
+        <service
+            android:name=".VozService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <activity
+            android:name=".ActivarVozActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Botones de ajustes rápidos (el panel del wifi y el sonido) -->
+        <service
+            android:name=".TileOyeViernes"
+            android:exported="true"
+            android:icon="@drawable/ic_noti"
+            android:label="Oye Viernes"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true" />
+        </service>
+        <service
+            android:name=".TileHablar"
+            android:exported="true"
+            android:icon="@drawable/ic_noti"
+            android:label="Hablar con Viernes Orb"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Widget de la pantalla de inicio -->
+        <receiver
+            android:name=".EsferaWidget"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/esfera_widget" />
+        </receiver>
+    </application>
+</manifest>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Esfera café: color que se apaga hacia el borde, con halo suave. Tamaño fijo = siempre redonda. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <size android:width="200dp" android:height="200dp" />
+            <gradient android:type="radial" android:gradientRadius="100dp"
+                android:startColor="#59AA7348" android:centerColor="#1FAA7348" android:endColor="#00AA7348" />
+        </shape>
+    </item>
+    <item android:left="22dp" android:top="22dp" android:right="22dp" android:bottom="22dp">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="78dp"
+                android:startColor="#FFAA7348" android:centerColor="#D966452B" android:endColor="#002A1C15" />
+        </shape>
+    </item>
+</layer-list>

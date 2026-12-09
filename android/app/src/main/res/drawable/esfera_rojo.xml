@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Esfera rojo: color que se apaga hacia el borde, con halo suave. Tamaño fijo = siempre redonda. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <size android:width="200dp" android:height="200dp" />
+            <gradient android:type="radial" android:gradientRadius="100dp"
+                android:startColor="#59E64141" android:centerColor="#1FE64141" android:endColor="#00E64141" />
+        </shape>
+    </item>
+    <item android:left="22dp" android:top="22dp" android:right="22dp" android:bottom="22dp">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="78dp"
+                android:startColor="#FFE64141" android:centerColor="#D98A2727" android:endColor="#00391013" />
+        </shape>
+    </item>
+</layer-list>
